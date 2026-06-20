@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circular — a small social space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="brandHome" aria-label="Go to feed">
+      <span class="brand-mark">◐</span>
+      <span class="brand-name">Circular</span>
+    </button>
+
+    <nav class="topnav" id="topnav" hidden>
+      <button class="nav-btn" data-view="feed">Feed</button>
+      <button class="nav-btn" data-view="explore">Explore</button>
+      <button class="nav-btn" data-view="profile" id="navProfile">Profile</button>
+      <button class="nav-btn nav-btn--ghost" id="logoutBtn">Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ===================== APP ROOT ===================== -->
+<main id="app" class="app">
+
+  <!-- ---------- AUTH VIEW ---------- -->
+  <section id="view-auth" class="view view--auth">
+    <div class="auth-wrap">
+      <div class="auth-intro">
+        <p class="eyebrow">a small social space</p>
+        <h1 class="auth-title">Say it in<br>one circle.</h1>
+        <p class="auth-sub">Post, follow, reply. No noise, no algorithm — just the people you choose.</p>
+      </div>
+
+      <div class="auth-cards">
+        <div class="auth-card">
+          <h2 class="auth-card-title">Sign in</h2>
+          <form id="loginForm" class="auth-form">
+            <label class="field">
+              <span class="field-label">Username or email</span>
+              <input type="text" name="username" autocomplete="username" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Password</span>
+              <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <p class="form-error" id="loginError"></p>
+            <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+          </form>
+        </div>
+
+        <div class="auth-card">
+          <h2 class="auth-card-title">Create account</h2>
+          <form id="registerForm" class="auth-form">
+            <label class="field">
+              <span class="field-label">Username</span>
+              <input type="text" name="username" autocomplete="username" placeholder="letters, numbers, underscores" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Email</span>
+              <input type="email" name="email" autocomplete="email" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Password</span>
+              <input type="password" name="password" autocomplete="new-password" placeholder="at least 6 characters" required>
+            </label>
+            <p class="form-error" id="registerError"></p>
+            <button type="submit" class="btn btn--primary btn--block">Create account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- FEED VIEW ---------- -->
+  <section id="view-feed" class="view view--feed" hidden>
+    <div class="layout">
+      <div class="layout-main">
+
+        <div class="feed-toggle" role="tablist">
+          <button class="feed-toggle-btn is-active" data-feed="following">Following</button>
+          <button class="feed-toggle-btn" data-feed="explore">Everyone</button>
+        </div>
+
+        <form id="composer" class="composer">
+          <div class="composer-row">
+            <div class="avatar avatar--md" id="composerAvatar">?</div>
+            <textarea id="composerText" class="composer-input" placeholder="What's circling in your head?" maxlength="2000" rows="2"></textarea>
+          </div>
+          <div id="composerPreview" class="composer-preview" hidden>
+            <img id="composerPreviewImg" alt="">
+            <button type="button" id="composerPreviewRemove" class="img-remove" aria-label="Remove image">✕</button>
+          </div>
+          <div class="composer-actions">
+            <label class="composer-attach" title="Add an image">
+              <input type="file" id="composerImage" accept="image/*" hidden>
+              <span>🖼 Image</span>
+            </label>
+            <button type="submit" class="btn btn--primary btn--sm">Post</button>
+          </div>
+        </form>
+
+        <div id="feedList" class="post-list">
+          <!-- posts injected here -->
+        </div>
+        <p id="feedEmpty" class="empty-note" hidden></p>
+      </div>
+
+      <aside class="layout-side">
+        <div class="side-card" id="whoCard">
+          <p class="side-card-title">Signed in as</p>
+          <div class="side-user" id="sideUser"></div>
+        </div>
+        <div class="side-card">
+          <p class="side-card-title">About this build</p>
+          <p class="side-note">Posts, comments, likes, and follows — backed by Express.js, with everything stored on the server.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- PROFILE VIEW ---------- -->
+  <section id="view-profile" class="view view--profile" hidden>
+    <div class="layout">
+      <div class="layout-main">
+
+        <div class="profile-header">
+          <label class="avatar avatar--xl avatar--editable" id="profileAvatarWrap">
+            <span id="profileAvatar">?</span>
+            <input type="file" id="profileAvatarInput" accept="image/*" hidden>
+            <span class="avatar-edit-hint" id="avatarEditHint" hidden>Change</span>
+          </label>
+
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <h2 id="profileUsername" class="profile-username">@username</h2>
+              <button class="btn btn--outline btn--sm" id="followBtn" hidden>Follow</button>
+              <button class="btn btn--ghost btn--sm" id="editBioBtn" hidden>Edit bio</button>
+            </div>
+            <p id="profileBio" class="profile-bio"></p>
+            <div class="profile-stats">
+              <span><strong id="statPosts">0</strong> posts</span>
+              <span><strong id="statFollowers">0</strong> followers</span>
+              <span><strong id="statFollowing">0</strong> following</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="bioForm" class="bio-form" hidden>
+          <textarea id="bioInput" maxlength="280" rows="2" placeholder="Tell people about yourself…"></textarea>
+          <div class="bio-form-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="bioCancel">Cancel</button>
+            <button type="submit" class="btn btn--primary btn--sm">Save bio</button>
+          </div>
+        </form>
+
+        <div id="profilePosts" class="post-list"></div>
+        <p id="profileEmpty" class="empty-note" hidden>No posts yet.</p>
+      </div>
+
+      <aside class="layout-side">
+        <div class="side-card">
+          <p class="side-card-title">Followers</p>
+          <div id="followersList" class="people-list"></div>
+        </div>
+        <div class="side-card">
+          <p class="side-card-title">Following</p>
+          <div id="followingList" class="people-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<!-- ---------- COMMENT MODAL ---------- -->
+<div id="commentModal" class="modal" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div id="modalPostWrap"></div>
+    <div class="modal-comments" id="modalComments"></div>
+    <form id="commentForm" class="comment-form">
+      <input type="text" id="commentInput" placeholder="Write a reply…" maxlength="500" required>
+      <button type="submit" class="btn btn--primary btn--sm">Reply</button>
+    </form>
+  </div>
+</div>
+
+<!-- ---------- TOAST ---------- -->
+<div id="toast" class="toast" hidden></div>
+
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
